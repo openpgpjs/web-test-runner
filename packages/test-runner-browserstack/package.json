@@ -1,6 +1,6 @@
 {
-  "name": "@web/test-runner-browserstack",
-  "version": "0.8.0",
+  "name": "@openpgp/wtr-test-runner-browserstack",
+  "version": "0.8.1-patch.0",
   "publishConfig": {
     "access": "public"
   },
@@ -8,11 +8,10 @@
   "license": "MIT",
   "repository": {
     "type": "git",
-    "url": "https://github.com/modernweb-dev/web.git",
+    "url": "https://github.com/openpgpjs/web-test-runner",
     "directory": "packages/test-runner-browserstack"
   },
   "author": "modern-web",
-  "homepage": "https://github.com/modernweb-dev/web/tree/master/packages/test-runner-browserstack",
   "main": "dist/index.js",
   "exports": {
     ".": {
