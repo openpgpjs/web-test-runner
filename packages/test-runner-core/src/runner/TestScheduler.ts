@@ -16,6 +16,7 @@ export class TestScheduler {
   private stopPromises = new Set<Promise<unknown>>();
   private browserStartTimeoutMsg: string;
   private testsStartTimeoutRetriesPerSession: { [sessionID: string]: number };
+  private testsInterruptedRetriesPerSession: { [sessionID: string]: number };
 
   constructor(
     config: TestRunnerCoreConfig,
@@ -25,6 +26,7 @@ export class TestScheduler {
     this.config = config;
     this.sessions = sessions;
     this.testsStartTimeoutRetriesPerSession = {};
+    this.testsInterruptedRetriesPerSession = {};
     this.browsers = [...browsers].sort(
       (a, b) => (a.__experimentalWindowFocus__ ? 1 : 0) - (b.__experimentalWindowFocus__ ? 1 : 0),
     );
@@ -40,6 +42,25 @@ export class TestScheduler {
       }
 
       if (session.status === SESSION_STATUS.TEST_FINISHED) {
+        // In Browserstack Safari, tests can get interrupted by page reloads (reason unclear).
+        // If this happens, we retry running the test session.
+        if (this.config.testsInterruptedMaxRetries &&
+          session.errors.some(error => error.message.includes('Tests were interrupted'))) {
+          if (this.testsInterruptedRetriesPerSession[session.id] === undefined) {
+              this.testsInterruptedRetriesPerSession[session.id] = 0;
+          }
+          if (this.testsInterruptedRetriesPerSession[session.id]++ < this.config.testsInterruptedMaxRetries) {
+              console.log(`restarting session after test interruption (retry #${this.testsInterruptedRetriesPerSession[session.id]})`);
+              return session.browser.stop!()
+                  .then(async () => {
+                  session.errors = [];
+                  await session.browser.initialize!(this.config, /* unused arg, needed for TS */ []);
+                  await this.startSession(session);
+              }).catch(error => {
+                  console.error('error restarting session', error);
+              });
+          }
+      }
         // the session finished executing tests, close the browser page
         await this.stopSession(session);
         return;

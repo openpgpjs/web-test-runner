@@ -59,6 +59,7 @@ export interface TestRunnerCoreConfig {
   testsFinishTimeout: number;
   staticLogging?: boolean;
   testsStartTimeoutMaxRetries?: number;
+  testsInterruptedMaxRetries?: number;
 
   /** Ignores browsers option and prints manual testing URL. */
   manual?: boolean;
