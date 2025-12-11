@@ -220,7 +220,7 @@ export class TestScheduler {
         if (session.browser.stop) {
           this.finishedBrowsers.add(session.browser);
           const stopPromise = session.browser
-            .stop()
+            .stop(updatedSession.passed ? 'passed' : 'failed', updatedSession.errors.map(err => err.stack ?? err.toString()).join(';'))
             .catch(error => {
               console.error(error);
             })

@@ -37,7 +37,7 @@ export interface BrowserLauncher {
    * Called after running tests when not in watch mode. Called when the test runner
    * shuts down when in watch mode.
    */
-  stop?(): Promise<void>;
+  stop?(sessionStatus?: 'passed' | 'failed', failedReason?: string): Promise<void>;
 
   /**
    * Start a single test sessions in a single browser page or tab. This should
