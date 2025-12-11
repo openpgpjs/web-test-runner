@@ -53,8 +53,21 @@ export class BrowserstackLauncher extends WebdriverLauncher {
     throw new Error('Starting a debug session is not supported in browserstack');
   }
 
-  stop() {
-    const stopPromise = super.stop();
+  stop(status?: 'passed' | 'failed', reason?: string) {
+    // Set status in Browserstack
+    // https://www.browserstack.com/docs/automate/api-reference/selenium/session#set-test-status
+    // https://www.browserstack.com/docs/automate/selenium/getting-started/nodejs/integrate-your-tests?fw-lang=nodejs
+    const reportPromise = status ?
+      // @ts-expect-error driver is a private member
+      this.driver!.executeScript('browserstack_executor: ' + JSON.stringify({
+        "action": "setSessionStatus",
+        "arguments": {
+            "status": status,
+            "reason": reason ?? ''
+        }
+      }), []) :
+      Promise.resolve();
+    const stopPromise = reportPromise.then(() => super.stop());
     unregisterBrowserstackLocal(this);
     return stopPromise;
   }
