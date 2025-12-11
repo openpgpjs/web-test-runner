@@ -1,6 +1,6 @@
 {
   "name": "@openpgp/wtr-test-runner-core",
-  "version": "0.13.4-patch.2",
+  "version": "0.13.4-patch.3",
   "publishConfig": {
     "access": "public"
   },
